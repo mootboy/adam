@@ -28,16 +28,18 @@ This directory is adam's repository-local issue tracker. Use one Markdown file p
 
 - [`021`](021-repeated-invalid-boundary-entries-drafts-error.md) — Repeated Pi extension boundary error: `drafts is not iterable` (`done`, bug; lifecycle callbacks no longer leak boundary results)
 
-- [`022`](022-configurable-memory-derivations.md) — Configurable model-generated memory derivations ([0.5.0 plan](../plan-0.5.0.md); `in-progress`, enhancement; target 0.5.0)
+- [`022`](022-configurable-memory-derivations.md) — Configurable model-generated memory derivations ([0.5.0 plan](../plan-0.5.0.md); `done`, enhancement; released in 0.5.0)
 - [`023`](023-derivation-contracts-and-core.md) — Freeze derivation contracts and implement the deterministic core (`done`, enhancement; 0.5.0 stage 1)
 
 - [`024`](024-derivation-graph-storage-and-authorization.md) — Persist derivations with authorization and fenced refreshes (`done`, enhancement; 0.5.0 stage 2)
 
 - [`036`](036-non-blocking-pi-session-reconciliation.md) — Keep Pi responsive while long sessions reconcile in the background (`done`, bug; non-blocking record processing, isolated acceptance and review corrections)
 
-- [`037`](037-persistent-connection-settings-and-pi-setup.md) — Remember connection settings and configure them inside Pi (`in-progress`, enhancement; target 0.5.4)
+- [`037`](037-persistent-connection-settings-and-pi-setup.md) — Remember connection settings and configure them inside Pi (`done`, enhancement; shipped 0.5.4; tagging still user-controlled)
 
 - [`038`](038-use-yaml-for-core-identity-configuration.md) — Use YAML for core identity configuration (`proposed`, enhancement; separate follow-up to 0.5.4)
+
+- [`039`](039-redact-secrets-before-cross-user-memory-sharing.md) — Keep secrets and unapproved conversations out of shared memories (`proposed`, security enhancement; 0.6.0 candidate, pre-1.0 sharing gate)
 
 ## Naming
 
