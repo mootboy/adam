@@ -2,11 +2,12 @@
 
 # Derive provenance-bearing meta-observations from existing memories
 
-- Status: in-progress
+- Status: done
 - Category: enhancement
 - Created: 2026-10-12
 - Owner: unassigned
 - Target: 0.5.0
+- Completed: 2026-11-18
 - Plan: [`../plan-0.5.0.md`](../plan-0.5.0.md)
 
 ## Problem
@@ -28,6 +29,10 @@ No recursive evidence, automatic generation/injection, Claude refresh, producer/
 ## Validation
 
 Stage-1 deterministic core implementation is underway; this overall release issue is not complete. Stage-specific evidence is tracked in issue 023. The plan records the read-only corpus-sizing findings, deterministic/fake-executor requirements and disposable-only database acceptance.
+
+## Completed
+
+All five staged stages delivered and released in `v0.5.0` ([CHANGELOG](../../CHANGELOG.md#050---2026-10-15)): contract and deterministic core (023), graph storage and authorization (024), depth/input sizing (028), readable progress and results (029), and complete saved-result reads with evidence inspection (030), plus the 0.5.0 acceptance and release gates (027). The [plan's acceptance criteria](../plan-0.5.0.md#acceptance-criteria) are met. No recursive evidence, automatic generation/injection, Claude refresh, producer/source-log rewrites or mandatory producer integration were included, per scope.
 
 ## Notes
 

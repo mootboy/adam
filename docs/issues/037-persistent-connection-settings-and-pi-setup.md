@@ -2,11 +2,12 @@
 
 # Remember Adam connection settings and configure them inside Pi
 
-- Status: in-progress
+- Status: done
 - Created: 2026-11-18
 - Owner: unassigned
 - Category: enhancement
 - Target: 0.5.4
+- Completed: 2026-11-18
 - Authorization: user subsequently approved implementation for 0.5.4. Merge, tagging, installation and production connection tests remain user-controlled.
 
 As an Adam user, I want to configure my database connection once and have it available in later sessions, without remembering to export environment variables each time.
@@ -70,13 +71,21 @@ Add a separate connection configuration file under `${XDG_CONFIG_HOME:-~/.config
 
 ### Validation
 
-Implementation is prepared on `feat/0.5.4-connection-settings`; issue status remains in progress pending release review. Interface coverage includes private persistence and unsafe-file rejection; complete-environment selection; Pi setup cancellation, explicit save/test failures and secret non-disclosure; compiled Pi restart and MCP file configuration; and worker startup selecting the file before a deliberately invalid retry policy stops any DB initialization. A compiled regression caught Closure renaming the filesystem hard-link count property; string-key access now preserves it. Connection-probe interface tests use a fake driver to verify a bounded read-only `RETURN 1` and driver closure on success, query failure, session-creation failure and cancellation.
+Initial implementation validation passed: private persistence and unsafe-file rejection; complete-environment selection; Pi setup cancellation, explicit save/test failures and secret non-disclosure; compiled Pi restart and MCP file configuration; and worker startup selecting the file before a deliberately invalid retry policy stops any DB initialization. A compiled regression caught Closure renaming the filesystem hard-link count property; string-key access now preserves it. Connection-probe interface tests use a fake driver to verify a bounded read-only `RETURN 1` and driver closure on success, query failure, session-creation failure and cancellation.
 
 Initial implementation validation passed: clean `npm test` and a second clean `npm run ci`, including all five generated-artifact drift checks and the exact packaged-tarball smoke test; 287 ClojureScript tests / 2,186 assertions (including 80 seeded persistence round trips), and 46 Node tests (39 passing / seven opt-in skips). The seven compiled Pi/MCP interface checks also pass under Node 22.19.0 as well as the local Node 24.15.0 runtime. `git diff --check` passes. Package, lockfile, plugin, changelog and install documentation target 0.5.4.
 
 Review corrections reproduce the original hangs and insecure URI acceptance before fixing them (14 source-test failures). Review correction validation passed: clean `npm test` with 288 ClojureScript tests / 2,340 assertions and 47 Node tests (40 passing / seven opt-in skips). Source interface tests cover pending RUN, hung session/driver close, cancellation and deadline. The compiled interface also uses a synthetic Bolt 5.1 TCP peer that authenticates but never answers RUN/RESET; cancellation returns, the active socket closes and no file is saved. This check passed five consecutive runs. The peer is not a Neo4j service and uses only synthetic credentials. YAML interface coverage includes literal/ambiguous password strings, duplicate keys, aliases and sanitized parser errors.
 
 [PR #44](https://github.com/mootboy/adam/pull/44) was opened and pushed with explicit user approval. No live Neo4j connection, model call, production configuration write, install, merge or tag was performed. Interactive operational acceptance and release review remain user-controlled; any live acceptance must be separately approved and use a disposable database.
+
+## Completed
+
+Implementation merged and shipped in `package.json`/`CHANGELOG` at **0.5.4** (2026-11-18): user-wide `connection.yaml` auto-loaded across Pi, Claude MCP and detached workers; `/adam:configure` with masked password, cancellable read-only connection test and atomic owner-only save; routed-TLS requirement for loopback seeds; and full physical directory-chain sync on every save including fresh-process retries. All acceptance criteria above are met. [PR #44](https://github.com/mootboy/adam/pull/44) holds all user-controlled actions.
+
+### Note: tagging
+
+The post-merge `v0.5.4` git tag now exists (fetched from origin) at the 0.5.4 release. Release-workflow smoke test and any subsequent distribution remain user-controlled.
 
 Directory-durability review: regression-first syscall observation reproduced missing post-rename directory sync and misleading UI errors (11 failures). The initial durability fix synced newly created ancestor entries, closed descriptors even on sync failure, and marked post-publication failures explicitly, but missed directories retained by failed attempts. Source interface tests inject file/rename/directory/ancestor failures; compiled setup injects real builtin fsync failures to verify both preserved and published file bytes with sanitized UI feedback. Initial durability validation passed: 290 ClojureScript tests / 2,396 assertions, 40 passing Node tests / seven opt-in skips, clean `npm run ci` including packaged-tarball and generated-artifact checks, and eight compiled Pi/MCP checks under Node 22.19.0. No real Neo4j connection or user configuration is used.
 
