@@ -7,6 +7,7 @@
 - Created: 2026-11-18
 - Owner: unassigned
 - Category: enhancement
+- Target: 0.5.5
 
 As an Adam maintainer, I want the user-wide configuration files to use the same format so inspecting and documenting them does not require switching between YAML and JSON.
 

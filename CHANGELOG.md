@@ -4,6 +4,11 @@ All notable changes to adam are documented here.
 
 ## [Unreleased]
 
+## [0.5.5] - 2026-12-15
+
+### Changed
+
+- Pi, Claude MCP and workers now share `config.yaml` for the permanent user identity. Before first starting 0.5.5, copy the existing UUID from `config.json` into `config.yaml` as `user-uuid`, alongside `version: 1`. Adam does not import JSON automatically; starting without YAML creates a new identity.
 ## [0.5.4] - 2026-11-18
 
 ### Added
