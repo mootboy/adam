@@ -2,7 +2,7 @@
 
 # Use YAML for core identity configuration
 
-- Status: proposed
+- Status: in-progress
 - Created: 2026-11-18
 - Owner: unassigned
 - Category: enhancement
@@ -20,28 +20,28 @@ Illustrative configuration directory:
 - Before: `connection.yaml`, `derivations.yaml`, and `config.json`.
 - After: `connection.yaml`, `derivations.yaml`, and `config.yaml`, with the same permanent user UUID.
 
-**Proposed change:** convert core identity persistence to YAML in a separate change, after agreeing the migration and conflicting-file policy. This is not part of 0.5.4 connection setup.
+**Agreed change:** use canonical YAML for core identity, with a one-time manual translation for the existing installation. This is not part of 0.5.4 connection setup.
 
 ## Details
 
 ### Outcome and scope
 
 - Change the canonical core identity format and update all host readers/writers and documentation.
-- Preserve the permanent user UUID, atomic concurrent creation, private persistence and existing cross-host identity adoption/conflict behavior.
-- Decide how existing JSON state is adopted and how simultaneous JSON/YAML files are handled before implementation; never silently select a different UUID or regenerate one after a parse failure.
+- Pi, Claude MCP and workers share `${XDG_CONFIG_HOME:-~/.config}/adam/config.yaml` with `version: 1` and `user-uuid`. Preserve atomic concurrent creation and owner-only persistence.
+- Only YAML is read at runtime. There is no automatic JSON adoption or legacy conflict detection. Before cutover, manually preserve the existing UUID in the canonical YAML file. Remove the old JSON files only after verifying the UUID and that no installed runtime still uses them.
 - Keep credentials in the separate private connection file. No graph identifier changes, account merges or derivation recipe changes.
 
 ### Acceptance criteria
 
 - [ ] An installation with existing core state retains exactly the same UUID after conversion and across supported hosts.
-- [ ] Fresh/concurrent initialization creates one stable identity using the agreed YAML format.
-- [ ] Malformed, unreadable and conflicting state fails visibly without replacing the permanent identity.
-- [ ] Isolated interface tests and updated configuration documentation cover the approved migration policy.
-- [ ] `npm test` passes and rebuilt packaged artifacts are committed.
+- [x] Fresh/concurrent initialization creates one stable identity using the agreed YAML format.
+- [x] Malformed or unreadable canonical YAML fails visibly without replacing the permanent identity.
+- [x] Isolated interface tests use the canonical YAML path and keys; configuration documentation describes the one-time manual cutover.
+- [x] `npm test` passes and rebuilt packaged artifacts are committed.
 
 ### Validation
 
-Not implemented. Current identity persistence is in `src/adam/replica/state.cljs`; changing it requires interface-level migration and concurrency tests using isolated roots, not real user identity files.
+`npm test` passed: 293 ClojureScript tests and 41 Node tests, with 7 opt-in tests skipped. Runtime validation uses isolated roots. Local cutover is separate: the two legacy JSON files agree, but the existing YAML has a different UUID. Keep all files until the identity to retain is confirmed.
 
 ### Notes
 
