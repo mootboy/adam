@@ -2,7 +2,8 @@
 
 # Use YAML for core identity configuration
 
-- Status: in-progress
+- Status: done
+- Completed: 2026-12-15
 - Created: 2026-11-18
 - Owner: unassigned
 - Category: enhancement
@@ -33,7 +34,7 @@ Illustrative configuration directory:
 
 ### Acceptance criteria
 
-- [ ] An installation with existing core state retains exactly the same UUID after conversion and across supported hosts.
+- [x] An installation with existing core state retains exactly the same UUID after conversion and across supported hosts.
 - [x] Fresh/concurrent initialization creates one stable identity using the agreed YAML format.
 - [x] Malformed or unreadable canonical YAML fails visibly without replacing the permanent identity.
 - [x] Isolated interface tests use the canonical YAML path and keys; configuration documentation describes the one-time manual cutover.
@@ -41,7 +42,7 @@ Illustrative configuration directory:
 
 ### Validation
 
-`npm test` passed: 293 ClojureScript tests and 41 Node tests, with 7 opt-in tests skipped. Runtime validation uses isolated roots. Local cutover is separate: the two legacy JSON files agree, but the existing YAML has a different UUID. Keep all files until the identity to retain is confirmed.
+`npm test` passed: 293 ClojureScript tests and 41 Node tests, with 7 opt-in tests skipped. Runtime validation used isolated roots. For the local cutover, the original UUID was restored in YAML and verified against both legacy files and the existing Neo4j user before removing the legacy files. The temporary second Neo4j principal and its sessions were left unchanged; this change does not merge graph identities.
 
 ### Notes
 

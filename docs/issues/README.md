@@ -37,7 +37,7 @@ This directory is adam's repository-local issue tracker. Use one Markdown file p
 
 - [`037`](037-persistent-connection-settings-and-pi-setup.md) — Remember connection settings and configure them inside Pi (`done`, enhancement; shipped 0.5.4; tagging still user-controlled)
 
-- [`038`](038-use-yaml-for-core-identity-configuration.md) — Use YAML for core identity configuration (`in-progress`, enhancement; separate follow-up to 0.5.4)
+- [`038`](038-use-yaml-for-core-identity-configuration.md) — Use YAML for core identity configuration (`done`, enhancement; separate follow-up to 0.5.4)
 
 - [`039`](039-redact-secrets-before-cross-user-memory-sharing.md) — Keep secrets and unapproved conversations out of shared memories (`proposed`, security enhancement; 0.6.0 candidate, pre-1.0 sharing gate)
 
