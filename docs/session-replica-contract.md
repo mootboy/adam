@@ -49,7 +49,7 @@ Connection testing uses a separate driver/session with bounded connection acquis
 
 ## Identity
 
-A generated UUID is adam's stable local principal across hosts. Canonical non-secret state lives at `${XDG_CONFIG_HOME:-~/.config}/adam/config.json`. If it is absent, Adam atomically adopts an existing Pi-scoped UUID from `${PI_CODING_AGENT_DIR:-~/.pi/agent}/adam/config.json`. Matching dual states are accepted; differing UUIDs fail visibly rather than silently splitting identity. The initial external identity source is the effective Git email for a session cwd. Absence of a Git email is allowed.
+A generated UUID is adam's stable local principal across hosts. Canonical non-secret state lives at `${XDG_CONFIG_HOME:-~/.config}/adam/config.yaml` as closed YAML 1.2 with standard Clojure kebab-case keys (`version`, `user-uuid`); it is created atomically with owner-only permissions on first use, and malformed or unreadable state fails visibly rather than regenerating the permanent principal. The initial external identity source is the effective Git email for a session cwd. Absence of a Git email is allowed.
 
 Git email normalization trims whitespace and lowercases the full address for hashing while retaining observed spelling as a display value. Distinct addresses are never automatically merged.
 

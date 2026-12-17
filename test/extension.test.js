@@ -182,7 +182,7 @@ test("compiled connection setup saves privately and enables the next host withou
     assert.equal(readFileSync(filename, "utf8"), previous, "cancel must preserve the previous file byte-for-byte");
     assert.equal(events.size, 0, "save must not activate the old runtime");
     writeFileSync(process.env.XDG_CONFIG_HOME + "/adam/derivations.yaml", "invalid: [yaml");
-    assert.throws(() => readFileSync(process.env.XDG_CONFIG_HOME + "/adam/config.json"), { code: "ENOENT" });
+    assert.throws(() => readFileSync(process.env.XDG_CONFIG_HOME + "/adam/config.yaml"), { code: "ENOENT" });
     await adam(pi);
     await commands.get("adam:status").handler("", ctx);
     assert.ok(events.has("session_start"), "next initialization must load the file: " + notices.at(-1));

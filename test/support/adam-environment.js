@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { parse, stringify } from "yaml";
 
 export function isolatedAdamEnvironment(root, inherited = process.env) {
   const environment = { ...inherited,
@@ -21,18 +22,14 @@ export function isolatedAdamEnvironment(root, inherited = process.env) {
 // Never learn teardown authorization from state created by the worker under test.
 export async function seedTestIdentity(environment) {
   const userUuid = randomUUID();
-  const payload = `${JSON.stringify({ version: 1, userUuid })}\n`;
-  for (const root of [environment.XDG_CONFIG_HOME, environment.PI_CODING_AGENT_DIR]) {
-    const directory = path.join(root, "adam");
-    await mkdir(directory, { recursive: true, mode: 0o700 });
-    await writeFile(path.join(directory, "config.json"), payload, { flag: "wx", mode: 0o600 });
-  }
+  const directory = path.join(environment.XDG_CONFIG_HOME, "adam");
+  await mkdir(directory, { recursive: true, mode: 0o700 });
+  const payload = stringify({ version: 1, "user-uuid": userUuid });
+  await writeFile(path.join(directory, "config.yaml"), payload, { flag: "wx", mode: 0o600 });
   return userUuid;
 }
 
 export async function assertTestIdentity(environment, expectedUuid) {
-  for (const root of [environment.XDG_CONFIG_HOME, environment.PI_CODING_AGENT_DIR]) {
-    const state = JSON.parse(await readFile(path.join(root, "adam", "config.json"), "utf8"));
-    assert.equal(state.userUuid, expectedUuid, "test process must retain its independently seeded identity");
-  }
+  const state = parse(await readFile(path.join(environment.XDG_CONFIG_HOME, "adam", "config.yaml"), "utf8"));
+  assert.equal(state["user-uuid"], expectedUuid, "test process must retain its independently seeded identity");
 }

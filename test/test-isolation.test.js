@@ -1,14 +1,15 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import test from "node:test";
-import { mkdtemp, mkdir, writeFile, readFile, rm } from "node:fs/promises";
+import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { stringify } from "yaml";
 import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
 import { isolatedAdamEnvironment, seedTestIdentity, assertTestIdentity } from "./support/adam-environment.js";
 import { cleanupTestSessions } from "./support/neo4j-cleanup.js";
 import { requireDisposableNeo4j } from "../scripts/require-disposable-neo4j.mjs";
 
-test("Adam subprocess fixtures isolate legacy identity and all state roots, including outage hooks", () => {
+test("Adam subprocess fixtures isolate all state roots, including outage hooks", () => {
   const root = path.resolve("/tmp/fixture-only");
   const inherited = { HOME: "/simulated-user", PI_CODING_AGENT_DIR: "/simulated-user/.pi/agent",
     XDG_STATE_HOME: "/simulated-user/state", XDG_DATA_HOME: "/simulated-user/data",
@@ -25,23 +26,19 @@ test("Adam subprocess fixtures isolate legacy identity and all state roots, incl
   assert.equal(inherited.PI_CODING_AGENT_DIR, "/simulated-user/.pi/agent");
 });
 
-test("seeded test identity differs from synthetic user legacy state; changed runtime identity fails closed", async (t) => {
+test("seeded test identity is isolated from inherited state and detects replacement", async (t) => {
   const root = await mkdtemp(path.join(tmpdir(), "adam-identity-isolation-"));
   t.after(() => rm(root, { recursive: true, force: true }));
-  const legacy = path.join(root, "simulated-user", ".pi", "agent", "adam");
-  const inheritedUuid = randomUUID();
-  const payload = JSON.stringify({ version: 1, userUuid: inheritedUuid });
-  await mkdir(legacy, { recursive: true, mode: 0o700 });
-  await writeFile(path.join(legacy, "config.json"), payload);
-  const environment = isolatedAdamEnvironment(path.join(root, "fixture"), {
-    PI_CODING_AGENT_DIR: path.dirname(legacy),
-  });
+  const inherited = { XDG_CONFIG_HOME: path.join(root, "simulated-user") };
+  const inheritedUuid = await seedTestIdentity(inherited);
+  const environment = isolatedAdamEnvironment(path.join(root, "fixture"), inherited);
   const expected = await seedTestIdentity(environment);
   assert.notEqual(expected, inheritedUuid);
   await assertTestIdentity(environment, expected);
-  await writeFile(path.join(environment.XDG_CONFIG_HOME, "adam", "config.json"), payload);
+  await writeFile(path.join(environment.XDG_CONFIG_HOME, "adam", "config.yaml"),
+    stringify({ version: 1, "user-uuid": inheritedUuid }));
   await assert.rejects(assertTestIdentity(environment, expected), /independently seeded identity/);
-  assert.equal(await readFile(path.join(legacy, "config.json"), "utf8"), payload);
+  await assertTestIdentity(inherited, inheritedUuid);
 });
 
 test("teardown authorization uses exact registered session IDs, not runtime state or all user sessions", async () => {

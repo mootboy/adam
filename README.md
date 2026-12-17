@@ -65,7 +65,7 @@ Normal/live gates compile then execute the ClojureScript Node runner explicitly;
 Install a stable GitHub release tag:
 
 ```bash
-pi install git:github.com/mootboy/adam@v0.5.4
+pi install git:github.com/mootboy/adam@v0.5.5
 ```
 
 The repository is public and releases are distributed through GitHub. For local development, build and load the checkout directly:
@@ -143,7 +143,7 @@ The revised [0.4 plan](docs/plan-0.4.0.md) keeps memory producers fully standalo
 
 0.4.0 releases memory infrastructure: producer-scoped identities, aggregate projection, lossless retained protocol streams and explicit repair. As an **optional experimental input**, existing protocol-v1 infrastructure accepts canonical locator-only notifications under `${XDG_STATE_HOME:-~/.local/state}/adam/memory-inbox/`. The shared worker mirrors sidecars and rebuilds aggregate memory from retained source records and file evidence, even when local transcripts are gone. Ordinary Pi lifecycle work wakes the existing detached consumer after source mirroring when notifications are pending; explicit Pi repair still awaits a drain. Explicit repair is `/adam:reconcile` or `node /path/to/adam/worker.js --once`; one-pass CLI repair exits nonzero for busy or retryable work. Confirmed never-mirrored sources expire after a 10-minute default queued-age window (`ADAM_MEMORY_SOURCE_WAIT_MS`, 1000–86400000 ms); backend/projection failures do not expire. Expiry durably parks one locator per source session/producer before removing active work, leaving sidecars and retained data intact. After source import/mirroring, explicit repair recovers parked locators without a fresh producer notification or append. Ordinary workers/lifecycle drains never reactivate the archive. The reference Claude memory producer remains a separate, not-yet-implemented package.
 
-Adam stores the permanent user UUID under `${XDG_CONFIG_HOME:-~/.config}/adam/config.json`. On first use it atomically adopts an existing Pi-scoped UUID from `${PI_CODING_AGENT_DIR:-~/.pi/agent}/adam/config.json`. Conflicting UUIDs fail visibly rather than silently splitting identity.
+Adam stores the permanent user UUID under `${XDG_CONFIG_HOME:-~/.config}/adam/config.yaml` as closed YAML 1.2 with standard Clojure kebab-case keys (`version`, `user-uuid`). On first use it is created atomically with owner-only permissions. Malformed or unreadable state fails visibly rather than silently regenerating the permanent principal. When upgrading from JSON-based identity storage, put the existing UUID in `config.yaml` (`version: 1`, with the UUID under `user-uuid`) before first starting the new version. Adam does not import the old file automatically.
 
 Import requires interactive confirmation. Resume lists the exact-cwd union of local and remote sessions, always prefers existing local JSONL, and only materializes complete, validated remote-only sessions without overwriting files.
 
